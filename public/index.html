@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
     <p><b>画面のあとは、本物で。</b>画面で合わせられたことと、本物で合わせられることは、別のものです。</p>
     <h2>すすめ方</h2>
     <ol>
-      <li>はじめは「1 もの と もの」です。できるようになったら「2 え と え」「3 シート」「4 ほんもの と え」「5 かたちが ちがう」へ。画面のはしの階段のしるしを1秒ほど長押しすると、次のだんかいへ進みます。進むかどうかは、お子さんの様子を見て決めてください。</li>
+      <li>はじめは「1 もの と もの」です。できるようになったら「2 え と え」「3 シート」「4 ほんもの と え」「5 かたちが ちがう」「6 むきが ちがう」へ。画面のはしの階段のしるしを1秒ほど長押しすると、次のだんかいへ進みます。進むかどうかは、お子さんの様子を見て決めてください。</li>
       <li>手前に物が1つ出ます。<b>「りんごだよ」のように名前を言ってください</b>。はじめは、端末の声も名前を言います（支援者メニューの「声」で「なし」にできます）。</li>
       <li>子どもが指で運び、同じ物の所で指をはなすと、「もの」は見本にくっつき、「え」は見本に重なります。</li>
       <li>合ったら、<b>「りんごと りんご、おなじだね」と、必ず名前を言ってください</b>。少しの間、2つが一緒に見えています。そのあと手元の物だけが下がり、次の物が出ます。</li>
@@ -108,7 +108,8 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
       <li>「2 え と え」は、絵の形に切り抜いたカードからはじまります。できるようになったら、設定で「四角いカード」に変えてください。切り抜いた形が手がかりにならないので、絵をよく見る必要があります。</li>
       <li>「3 シート」は、1まいの紙にのった絵に、同じ絵を重ねます。小さい画面では、絵は4つになります。</li>
       <li>「4 ほんもの と え」は、画面が大きな絵カードになります。<b>絵と同じような本物を用意して、1つずつ渡し</b>、絵の上に置いてもらいます。画面は反応しません。合っているかは、大人が見て「コップと コップ、おなじだね」と言ってください。画面のはしの「&gt;&gt;」を少し長押しすると、絵の場所が変わります。iPad などを平らに置き、<b>軽くて割れない、底がざらざらしていない物</b>を使ってください。</li>
-      <li>「5 かたちが ちがう」は、形や向きが違っても、同じ名前の物を合わせます（コップ、いす、くつ、おわん、スプーン）。色はそろえてあるので、形をよく見る必要があります。</li>
+      <li>「5 かたちが ちがう」は、形が違っても、同じ名前の物を合わせます（コップ、いす、くつ、おわん、スプーン）。色はそろえてあるので、形をよく見る必要があります。</li>
+      <li>「6 むきが ちがう」は、見る角度が違う絵を合わせます（くつ、いす、くるま、コップ）。本物でも、同じ物を横や上から見せて「同じだね」と話してみてください。</li>
       <li>むずかしいときは、画面のはしの手のしるしを少し長押しすると、大人の手が1つだけ合わせて見せます。子どもの手に、あなたの手をそえて一緒に動かしてもかまいません。</li>
       <li>指で運ぶのがむずかしい子は、設定の「くわしく」で「さわって えらぶ」に変えられます。物にさわってから、見本にさわると合わさります。</li>
     </ol>
@@ -180,9 +181,10 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
           <button class="opt" data-set="stage" data-v="2">2 え と え</button>
           <button class="opt" data-set="stage" data-v="3">3 シート</button>
           <button class="opt" data-set="stage" data-v="4">4 ほんもの と え</button>
-          <button class="opt wide" data-set="stage" data-v="5">5 かたちが ちがう</button>
+          <button class="opt" data-set="stage" data-v="5">5 かたちが ちがう</button>
+          <button class="opt" data-set="stage" data-v="6">6 むきが ちがう</button>
         </div>
-        <p class="note">1＝同じ物どうしを、くっつけて置く。2＝同じ絵どうしを、重ねる。3＝1まいの紙の絵に、重ねる。4＝画面の絵の上に、本物を置く。5＝形や向きの違う、同じ名前の物。自動では進みません。変えると、とじたときに新しい回からはじめます。</p>
+        <p class="note">1＝同じ物どうしを、くっつけて置く。2＝同じ絵どうしを、重ねる。3＝1まいの紙の絵に、重ねる。4＝画面の絵の上に、本物を置く。5＝形の違う、同じ名前の物。6＝同じ物を、ちがう角度から見た絵。自動では進みません。変えると、とじたときに新しい回からはじめます。</p>
       </div>
       <div class="row" id="cardRow">
         <h3>手元のカード</h3>
@@ -573,11 +575,12 @@ const NAME = { car: 'くるま', cup: 'コップ', apple: 'りんご', banana: '
 const KINDS = ['apple', 'car', 'cup', 'banana'];
 const SHEET = ['apple', 'car', 'cup', 'banana', 'umbrella', 'hat'];
 const DIFF = ['cup', 'chair', 'shoe', 'bowl', 'spoon'];             // 形や角度の違う絵が2つずつある物
+const VIEW = ['shoe', 'chair', 'car', 'cup'];                     // 同じ物を、ちがう角度から見た絵がある物
 const THINGS = { a: ['cup', 'car', 'banana'], b: ['apple', 'banana', 'cup'] };   // 本物と絵で使う物
 // 1回に出す数。シートは、小さい画面では4つ
 const small = () => Math.min(W, H) < 500;
 const count = () => S.stage <= '2' ? Number(S.num) : S.stage === '3' ? (small() ? 4 : Number(S.sheet)) : Number(S.few);
-const LAST = '5';                                     // いまある、さいごの だんかい
+const LAST = '6';                                     // いまある、さいごの だんかい
 const same = kind => NAME[kind] + 'と ' + NAME[kind] + '、おなじだね';
 
 // ph: show（出てくる）／play（子どもの番）／demo（見本）／found・done（できた）／end
@@ -593,11 +596,12 @@ const sameSet = (a, b) => a.length === b.length && b.every(k => a.includes(k));
 function makeRound(){
   const n = count();
   let base = S.stage === '3' ? SHEET.slice(0, n) : S.stage === '4' ? THINGS[S.things].slice(0, n) : KINDS.slice(0, n);
-  if (S.stage === '5') base = S.pos === 'fix' && order.length === n && order.every(k => DIFF.includes(k)) ? order.slice() : shuffle(DIFF.slice()).slice(0, n);
+  const pool = S.stage === '5' ? DIFF : VIEW;
+  if (S.stage >= '5') base = S.pos === 'fix' && order.length === n && order.every(k => pool.includes(k)) ? order.slice() : shuffle(pool.slice()).slice(0, n);
   if (S.pos === 'swap'){ const was = order.join(); do order = shuffle(base.slice()); while (order.join() === was); }
   else if (!sameSet(order, base)) order = base.slice();
   // 5：見本と手元で、形や向きの違う絵を使う（どちらが見本になるかは、毎回かわる）
-  const looks = {}; order.forEach(k => { looks[k] = S.stage === '5' ? shuffle([k + 'A', k + 'B']) : [k, k]; });
+  const looks = {}; order.forEach(k => { looks[k] = S.stage === '5' ? shuffle([k + 'A', k + 'B']) : S.stage === '6' ? shuffle([k + 'V', k + 'W']) : [k, k]; });
   samples = order.map((kind, pl) => ({ kind, art: looks[kind][0], pl, hop: 0 }));
   if (S.stage === '4'){ items = []; given = 0; return; }
   // 渡す順番。前の回の最後と同じ物からは、はじめない
@@ -839,6 +843,48 @@ const ART = {
     ctx.beginPath(); ctx.ellipse(-13, 0, 14, 11, 0, 0, TAU); fill(TONE);
     ctx.beginPath(); ctx.ellipse(-14, 0, 9.5, 7, 0, 0, TAU); fill(shade(TONE, -0.18));
   },
+  // ---- 角度の違う絵 ----
+  shoeV(k){ ART.shoeA(k); },                           // 上から
+  shoeW(k){ ART.shoeB(k); },                           // 横から
+  chairV(k){ ART.chairA(k); },                         // 正面から
+  chairW(k){                                           // 同じ いすを、ななめから
+    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
+    const bar = (x, y, h) => { rrect(x, y, 4.4, h, 1.6); fill(shade(TONE, -0.12)); };
+    bar(-9, -1, 19); bar(19, -1, 17);                  // おくの脚
+    path([-20, -22], [-2, -26], [1, -3], [-17, 5]); ctx.closePath(); fill(TONE);      // 背
+    path([-17, 3], [2, -5], [24, 1], [5, 10]); ctx.closePath(); fill(shade(TONE, 0.12));   // すわる所
+    path([-17, 3], [5, 10], [5, 14], [-17, 7]); ctx.closePath(); fill(shade(TONE, -0.18));
+    path([5, 10], [24, 1], [24, 5], [5, 14]); ctx.closePath(); fill(shade(TONE, -0.1));
+    bar(-17, 7, 17); bar(3, 13, 12); bar(19.6, 4, 17);
+  },
+  carV(k){                                             // 横から
+    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
+    path([-27, 10], [-28, -3, -17, -4], [-11, -18, 2, -18], [13, -18, 18, -4], [28, -2, 27, 10]); ctx.closePath(); fill(TONE);
+    path([-12, -5], [-8, -13, -1, -13], [-1, -5]); ctx.closePath(); fill('#d8eef8');
+    path([3, -5], [3, -13], [10, -13, 13, -5]); ctx.closePath(); fill('#d8eef8');
+    [-15, 15].forEach(x => { dotC(x, 11, 8, '#4a4038'); dotC(x, 11, 3.2, '#d9cfc2'); });
+  },
+  carW(k){                                             // 同じ くるまを、正面から
+    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
+    rrect(-18, 9, 9, 12, 3); fill('#4a4038'); rrect(9, 9, 9, 12, 3); fill('#4a4038');
+    path([-15, -3], [-12, -20, 0, -20], [12, -20, 15, -3]); ctx.closePath(); fill(TONE);
+    path([-10, -5], [-9, -15, 0, -15], [9, -15, 10, -5]); ctx.closePath(); fill('#d8eef8');
+    rrect(-20, -4, 40, 18, 6); fill(TONE);
+    dotC(-12, 4, 4, '#ffe9a0'); dotC(12, 4, 4, '#ffe9a0'); rrect(-6, 7, 12, 4, 1.5); fill('#fffdf8');
+  },
+  cupV(k){                                             // 横から
+    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
+    ctx.beginPath(); ctx.arc(13, 0, 10, -1.5, 1.5); ctx.lineCap = 'round'; ctx.strokeStyle = shade(TONE, -0.2); ctx.lineWidth = 5.5; ctx.stroke();
+    path([-17, -19], [-15, 20, -10, 21], [10, 21], [15, 20, 17, -19]); ctx.closePath(); fill(TONE);
+    ctx.beginPath(); ctx.ellipse(0, -19, 17, 2.5, 0, 0, TAU); fill(shade(TONE, -0.18));
+  },
+  cupW(k){                                             // 同じ コップを、ななめ上から
+    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
+    ctx.beginPath(); ctx.arc(18, 3, 9, -1.4, 1.8); ctx.lineCap = 'round'; ctx.strokeStyle = shade(TONE, -0.2); ctx.lineWidth = 5.5; ctx.stroke();
+    path([-19, -6], [-17, 20, 0, 21], [17, 20, 19, -6]); ctx.closePath(); fill(TONE);
+    ctx.beginPath(); ctx.ellipse(0, -6, 19, 14, 0, 0, TAU); fill(TONE);
+    ctx.beginPath(); ctx.ellipse(0, -6, 15, 10.5, 0, 0, TAU); fill(shade(TONE, -0.25));
+  },
   banana(k){
     ctx.beginPath(); ctx.moveTo(-20, -14); ctx.bezierCurveTo(-24, 8, -6, 23, 18, 15); ctx.quadraticCurveTo(25, 11, 23, 5); ctx.bezierCurveTo(6, 8, -8, 0, -12, -16); ctx.closePath(); ctx.fillStyle = '#f4cf52'; ctx.fill(); inkK(k);
     ctx.beginPath(); ctx.moveTo(-16, -9); ctx.bezierCurveTo(-13, 6, 2, 15, 19, 10); ctx.strokeStyle = 'rgba(160,110,30,.4)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -1048,7 +1094,7 @@ function markOpts(){
   const ch = Object.keys(MORE_DEF).filter(k => cur[k] !== MORE_DEF[k]).map(k => (MORE_LBL[k] && MORE_LBL[k][cur[k]]) || '').filter(Boolean);
   $('moreMark').textContent = ch.length ? '変えている：' + ch.join('・') : '';
   const vis = (id, on) => { $(id).style.display = on ? '' : 'none'; };
-  vis('cardRow', ['2', '3', '5'].includes(S.stage)); vis('numRow', S.stage <= '2'); vis('sheetRow', S.stage === '3'); vis('fewRow', S.stage >= '4');
+  vis('cardRow', ['2', '3', '5', '6'].includes(S.stage)); vis('numRow', S.stage <= '2'); vis('sheetRow', S.stage === '3'); vis('fewRow', S.stage >= '4');
   vis('thingsRow', S.stage === '4'); vis('missRow', S.stage !== '4'); vis('demoMenuBtn', S.stage !== '4'); vis('smallNote', small());
   $('undoBtn').disabled = !undoStack.length;
 }
