@@ -224,7 +224,7 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
           <button class="opt" data-set="voice" data-v="off">なし</button>
           <button class="opt" data-set="voice" data-v="name">あり</button>
         </div>
-        <p class="note">なし：大人の声で「りんごと りんご、おなじだね」のように言います（おすすめ）。あり：渡すときに名前を、合ったときに「りんごと りんご、おなじだね」を、端末の声が言います。</p>
+        <p class="note">あり（初期値）：渡すときに名前を、合ったときに「りんごと りんご、おなじだね」を、端末の声が言います。なし：大人の声で言います。</p>
         <button id="voiceTestBtn" class="opt wide" type="button">声をためす</button>
         <p id="voiceMsg" class="note" role="status"></p>
       </div>
@@ -328,7 +328,7 @@ const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const TAU = Math.PI * 2, PI = Math.PI;
 
 // ---- 設定（保存しない）----
-const S = { stage: '1', card: 'cut', num: '3', pos: 'swap', miss: 'stay', op: 'drag', voice: 'off', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
+const S = { stage: '1', card: 'cut', num: '3', pos: 'swap', miss: 'stay', op: 'drag', voice: 'name', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
 const SKIN = { a: '#f1cfae', b: '#d9a77c', c: '#9c6b4a' };
 const LOOK = { soft: { edge: 0.14, lw: 1 }, mid: { edge: 0.26, lw: 1.5 }, strong: { edge: 0.5, lw: 2.6 } };
 const SLEEVE = '#d9c39a';                 // 大人の服（サーキット あそびの大人と同じ色）
