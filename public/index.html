@@ -33,6 +33,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @media (max-width:520px){ #side{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)} }
 
 /* 説明（支援者用） */
+#guide4{position:fixed;inset:0;z-index:11;display:none;align-items:flex-start;justify-content:center;padding:16px;background:rgba(246,237,220,.98);overflow:auto;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN',system-ui,sans-serif;color:#3a3326}
+#guide4.show{display:flex}
+#guide4 .card{margin:auto;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px}
+#guide4 h1{font-size:19px;margin:0}
+#guide4 p{margin:0;font-size:15px;line-height:1.55}
+#guide4 .step{background:#fffdf8;border-radius:14px;padding:10px 12px}
+#guide4 canvas{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
+#guide4 button{font:inherit;font-size:17px;min-height:52px;border-radius:12px;border:none;background:#4a6442;color:#fff;cursor:pointer}
+#guide4 button.sub{background:#8a8270;font-size:15px}
 #intro{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-start;justify-content:center;padding:24px;background:rgba(246,237,220,.97);transition:opacity .5s ease;overflow:auto}
 #intro.hide{opacity:0;pointer-events:none}
 #intro .card{margin:auto;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN',system-ui,sans-serif;color:#3a3326}
@@ -92,6 +101,18 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
 
 <canvas id="stage" aria-label="見本と見比べて、同じ物どうしを合わせる遊び"></canvas>
 
+<div id="guide4" role="dialog" aria-labelledby="g4Title">
+  <div class="card">
+    <h1 id="g4Title">大人の方へ：本物を使う遊びです</h1>
+    <p>画面は<b>絵カード</b>になります。置いても画面は反応しません。</p>
+    <div class="step"><p>① <b id="g4Names"></b>の本物をそろえます。形や色が絵に近い物を選びます。</p><canvas id="g4a" width="600" height="180"></canvas></div>
+    <div class="step"><p>② 画面を机に平らに置き、本物を<b>1つだけ</b>渡します。</p><canvas id="g4b" width="600" height="180"></canvas></div>
+    <div class="step"><p>③ 同じ絵の上に置いてもらい、大人が<b id="g4Say"></b>と言います。</p><canvas id="g4c" width="600" height="220"></canvas></div>
+    <p>次の回は、画面のはしの「&gt;&gt;」を少し長押しします。軽くて割れない物を使ってください。</p>
+    <button id="g4Start" type="button">はじめる</button>
+    <button id="g4Menu" class="sub" type="button">ほかのだんかいを選ぶ</button>
+  </div>
+</div>
 <div id="intro" role="dialog" aria-labelledby="introTitle">
   <div class="card">
     <h1 id="introTitle">あわせる あそび（支援者用の説明）</h1>
@@ -619,7 +640,23 @@ function clearScene(){
 }
 let ready1 = 0;
 function setup(){ clearScene(); makeRound(); layout(); plA = 0; ready1 = 1; }
-function newRound(){ stopSpeech(); setup(); begin(); }
+let guided = false;                                   // だんかい4の案内を読んだか（だんかいを出るまで）
+function newRound(){
+  stopSpeech(); setup();
+  if (S.stage !== '4'){ guided = false; $('guide4').classList.remove('show'); begin(); return; }
+  if (guided){ $('guide4').classList.remove('show'); begin(); return; }
+  showGuide();
+}
+function showGuide(){
+  const ks = order.slice(), k = ks[0];
+  $('g4Names').textContent = ks.map(n => NAME[n]).join('・'); $('g4Say').textContent = '「' + NAME[k] + 'と ' + NAME[k] + '、おなじだね」';
+  const paint = (id, f) => { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); ctx = g; f(c.width / 2, c.height / 2); ctx = mainCtx; };
+  const xs = (cx, i) => cx + (i - (ks.length - 1) / 2) * 180;
+  paint('g4a', (cx, cy) => ks.forEach((n, i) => drawIt(n, 'real', xs(cx, i), cy, 62, 1, 0)));
+  paint('g4b', (cx, cy) => drawIt(k, 'real', cx, cy, 68, 1, 0));
+  paint('g4c', (cx, cy) => { ks.forEach((n, i) => drawIt(n, 'card', xs(cx, i), cy + 14, 66, 1, 0)); drawIt(k, 'real', xs(cx, 0) + 24, cy - 24, 62, 1, 0); });
+  $('guide4').classList.add('show'); $('guide4').scrollTop = 0;
+}
 // 見本が並んで、物を1つ渡して、子どもの番へ
 function begin(then){
   tween(0.6, e => { plA = e; }, () => later(0.25, () => {
@@ -1064,6 +1101,8 @@ demoBtn.addEventListener('pointerdown', e => {
 demoBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); demo(); } });
 $('freezeBtn').addEventListener('click', () => { ensureAC(); setFrozen(!frozen); });
 $('duskBtn').addEventListener('click', () => { ensureAC(); duskT = duskT ? 0 : 1; $('duskBtn').setAttribute('aria-pressed', String(!!duskT)); });
+$('g4Start').addEventListener('click', () => { ensureAC(); unlockSpeech(); guided = true; $('guide4').classList.remove('show'); begin(); });
+$('g4Menu').addEventListener('click', () => { $('guide4').classList.remove('show'); openPanel(); });
 $('introBtn').addEventListener('click', () => { ensureAC(); unlockSpeech(); intro.classList.add('hide'); if (!started){ started = true; newRound(); } });
 
 // ---- 支援者メニュー（右上の点を1.2秒長押し）----
@@ -1076,6 +1115,7 @@ function closePanel(){
   $('panel').classList.remove('open'); gear.focus();
   if (started && (pendingNew || roundKey() !== roundBefore)) newRound();
   pendingNew = false;
+  if (started && S.stage === '4' && !guided) showGuide();    // 案内を読まずに閉じたら、もう一度出す
 }
 gear.addEventListener('pointerdown', e => {
   e.preventDefault(); gear.classList.add('hold');
