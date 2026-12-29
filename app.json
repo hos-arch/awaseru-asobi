@@ -1,0 +1,11 @@
+{
+  "id": "awaseru-asobi",
+  "title": "あわせる あそび",
+  "desc": "見くらべて、同じ物どうしを合わせる。",
+  "url": "https://awaseru-asobi.vbw.workers.dev/",
+  "order": [16],
+  "icon": "awaseru",
+  "thumb": "",
+  "group": "main",
+  "hidden": false
+}
