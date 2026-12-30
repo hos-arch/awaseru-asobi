@@ -38,6 +38,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #guide4 .card{margin:auto;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px}
 #guide4 h1{font-size:19px;margin:0}
 #guide4 p{margin:0;font-size:15px;line-height:1.55}
+#guide4 .fine{font-size:13px;color:#6e6552}
 #guide4 .step{background:#fffdf8;border-radius:14px;padding:10px 12px}
 #guide4 canvas{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
 #guide4 button{font:inherit;font-size:17px;min-height:52px;border-radius:12px;border:none;background:#4a6442;color:#fff;cursor:pointer}
@@ -95,12 +96,24 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
   .opt.ic{font-size:12px}
 }
 @media (max-width:350px){ .group .opt, #more .opt, .undo{font-size:14px} .foot{grid-template-columns:1fr 1.3fr} }
+/* 絵カードの印刷：A4たてに4枚。文字は入れない。余白のある印刷機でも1まいに収まる大きさ */
+#cards{display:none}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html,body{position:static!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
+  body>*{display:none!important}
+  body>#cards{display:block!important;position:relative;width:180mm;height:250mm;margin:0 auto;font-size:0;line-height:0;break-inside:avoid;overflow:hidden}
+  #cards div{position:absolute;width:90mm;height:125mm;box-sizing:border-box;border:.3mm dashed #999}
+  #cards div:nth-child(1){left:0;top:0} #cards div:nth-child(2){left:90mm;top:0} #cards div:nth-child(3){left:0;top:125mm} #cards div:nth-child(4){left:90mm;top:125mm}
+  #cards img{position:absolute;left:4mm;top:21.5mm;width:82mm;height:82mm}
+}
 </style>
 </head>
 <body>
 
 <canvas id="stage" aria-label="見本と見比べて、同じ物どうしを合わせる遊び"></canvas>
 
+<div id="cards" aria-hidden="true"></div>
 <div id="guide4" role="dialog" aria-labelledby="g4Title">
   <div class="card">
     <h1 id="g4Title">大人の方へ：本物を使う遊びです</h1>
@@ -110,7 +123,9 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
     <div class="step"><p>③ 同じ絵の上に置いてもらい、大人が<b id="g4Say"></b>と言います。</p><canvas id="g4c" width="600" height="220"></canvas></div>
     <p>次の回は、画面のはしの「&gt;&gt;」を少し長押しします。軽くて割れない物を使ってください。</p>
     <button id="g4Start" type="button">はじめる</button>
+    <button id="g4Print" class="sub" type="button">絵カードを印刷する（A4・4枚）</button>
     <button id="g4Menu" class="sub" type="button">ほかのだんかいを選ぶ</button>
+    <p class="fine">印刷したカードは線で切り、画面のかわりに机に並べて使えます。印刷の画面が出ないときは、Safari や Chrome で開いてください。</p>
   </div>
 </div>
 <div id="intro" role="dialog" aria-labelledby="introTitle">
@@ -120,17 +135,17 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
     <p><b>画面のあとは、本物で。</b>画面で合わせられたことと、本物で合わせられることは、別のものです。</p>
     <h2>すすめ方</h2>
     <ol>
-      <li>はじめは「1 もの と もの」です。できるようになったら「2 え と え」「3 シート」「4 ほんもの と え」「5 かたちが ちがう」「6 むきが ちがう」へ。画面のはしの階段のしるしを1秒ほど長押しすると、次のだんかいへ進みます。進むかどうかは、お子さんの様子を見て決めてください。</li>
+      <li>はじめは「1 おなじ もの」です。1回ごとに<b>「もの → え → シート」</b>と変わりますが、することは同じです。できるようになったら「2 ほんもの と え」「3 かたちが ちがう」「4 むきが ちがう」へ。画面のはしの階段のしるしを1秒ほど長押しすると、次のだんかいへ進みます。進むかどうかは、お子さんの様子を見て決めてください。</li>
       <li>手前に物が1つ出ます。<b>「りんごだよ」のように名前を言ってください</b>。はじめは、端末の声も名前を言います（支援者メニューの「声」で「なし」にできます）。</li>
       <li>子どもが指で運び、同じ物の所で指をはなすと、「もの」は見本にくっつき、「え」は見本に重なります。</li>
       <li>合ったら、<b>「りんごと りんご、おなじだね」と、必ず名前を言ってください</b>。少しの間、2つが一緒に見えています。そのあと手元の物だけが下がり、次の物が出ます。</li>
       <li>違う所に置いたときは、×や失敗の音は出さず、見本をかくさない所に残ります。次の物も出ずに待っています。<b>正解をすぐに指ささず、見比べる時間を待ってください</b>。子どもが自分で、もう一度運んで直せます。困っているときは、「どれと同じかな」と一緒に見比べます。</li>
       <li>全部合わせると、小さなお祝いのあと、次の回がはじまります。見本の場所は、回ごとに変わります。</li>
-      <li>「2 え と え」は、絵の形に切り抜いたカードからはじまります。できるようになったら、設定で「四角いカード」に変えてください。切り抜いた形が手がかりにならないので、絵をよく見る必要があります。</li>
-      <li>「3 シート」は、1まいの紙にのった絵に、同じ絵を重ねます。小さい画面では、絵は4つになります。</li>
-      <li>「4 ほんもの と え」は、画面が大きな絵カードになります。<b>絵と同じような本物を用意して、1つずつ渡し</b>、絵の上に置いてもらいます。画面は反応しません。合っているかは、大人が見て「コップと コップ、おなじだね」と言ってください。画面のはしの「&gt;&gt;」を少し長押しすると、絵の場所が変わります。iPad などを平らに置き、<b>軽くて割れない、底がざらざらしていない物</b>を使ってください。</li>
-      <li>「5 かたちが ちがう」は、形が違っても、同じ名前の物を合わせます（コップ、いす、くつ、おわん、スプーン）。色はそろえてあるので、形をよく見る必要があります。</li>
-      <li>「6 むきが ちがう」は、見る角度が違う絵を合わせます（くつ、いす、くるま、コップ）。本物でも、同じ物を横や上から見せて「同じだね」と話してみてください。</li>
+      <li>「え」は、絵の形に切り抜いたカードからはじまります。できるようになったら、設定で「四角いカード」に変えてください。切り抜いた形が手がかりにならないので、絵をよく見る必要があります。</li>
+      <li>「シート」は、1まいの紙にのった絵に、同じ絵を重ねます。小さい画面では、絵は4つになります。1つの見せ方だけを続けたいときは、支援者メニューの「合わせる物」で選べます。</li>
+      <li>「2 ほんもの と え」は、画面が大きな絵カードになります。支援者メニューの「くわしく」から、<b>A4の紙に絵カードを印刷</b>して使うこともできます。<b>絵と同じような本物を用意して、1つずつ渡し</b>、絵の上に置いてもらいます。画面は反応しません。合っているかは、大人が見て「コップと コップ、おなじだね」と言ってください。画面のはしの「&gt;&gt;」を少し長押しすると、絵の場所が変わります。iPad などを平らに置き、<b>軽くて割れない、底がざらざらしていない物</b>を使ってください。</li>
+      <li>「3 かたちが ちがう」は、形が違っても、同じ名前の物を合わせます（コップ、いす、くつ、おわん、スプーン）。色はそろえてあるので、形をよく見る必要があります。</li>
+      <li>「4 むきが ちがう」は、見る角度が違う絵を合わせます（くつ、いす、くるま、コップ）。本物でも、同じ物を横や上から見せて「同じだね」と話してみてください。</li>
       <li>むずかしいときは、画面のはしの手のしるしを少し長押しすると、大人の手が1つだけ合わせて見せます。子どもの手に、あなたの手をそえて一緒に動かしてもかまいません。</li>
       <li>指で運ぶのがむずかしい子は、設定の「くわしく」で「さわって えらぶ」に変えられます。物にさわってから、見本にさわると合わさります。</li>
     </ol>
@@ -198,14 +213,22 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
       <h2 id="gStage">だんかい</h2>
       <div class="row">
         <div class="opts two">
-          <button class="opt" data-set="stage" data-v="1">1 もの と もの</button>
-          <button class="opt" data-set="stage" data-v="2">2 え と え</button>
-          <button class="opt" data-set="stage" data-v="3">3 シート</button>
-          <button class="opt" data-set="stage" data-v="4">4 ほんもの と え</button>
-          <button class="opt" data-set="stage" data-v="5">5 かたちが ちがう</button>
-          <button class="opt" data-set="stage" data-v="6">6 むきが ちがう</button>
+          <button class="opt" data-set="stage" data-v="1">1 おなじ もの</button>
+          <button class="opt" data-set="stage" data-v="2">2 ほんもの と え</button>
+          <button class="opt" data-set="stage" data-v="3">3 かたちが ちがう</button>
+          <button class="opt" data-set="stage" data-v="4">4 むきが ちがう</button>
         </div>
-        <p class="note">1＝同じ物どうしを、くっつけて置く。2＝同じ絵どうしを、重ねる。3＝1まいの紙の絵に、重ねる。4＝画面の絵の上に、本物を置く。5＝形の違う、同じ名前の物。6＝同じ物を、ちがう角度から見た絵。自動では進みません。変えると、とじたときに新しい回からはじめます。</p>
+        <p class="note">1＝同じ物どうしを合わせる。2＝画面の絵の上に、本物を置く。3＝形の違う、同じ名前の物。4＝同じ物を、ちがう角度から見た絵。自動では進みません。変えると、とじたときに新しい回からはじめます。</p>
+      </div>
+      <div class="row" id="sameRow">
+        <h3>合わせる物</h3>
+        <div class="opts two">
+          <button class="opt" data-set="same" data-v="mix">じゅんばんに</button>
+          <button class="opt" data-set="same" data-v="1">ものだけ</button>
+          <button class="opt" data-set="same" data-v="2">えだけ</button>
+          <button class="opt" data-set="same" data-v="3">シートだけ</button>
+        </div>
+        <p class="note">「じゅんばんに」は、1回ごとに「もの → え → シート」と変わります。することは、どれも同じです。</p>
       </div>
       <div class="row" id="cardRow">
         <h3>手元のカード</h3>
@@ -356,6 +379,7 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
           <button class="opt" data-set="skin" data-v="c" aria-label="肌の色3"><span class="sw" style="background:#9c6b4a"></span></button>
         </div>
       </div>
+      <button id="printBtn" class="opt wide" type="button">絵カードを印刷する（A4・4枚）</button>
       <button id="introAgainBtn" class="opt wide" type="button">説明をもう一度見る</button>
     </div>
 
@@ -380,7 +404,7 @@ const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const TAU = Math.PI * 2, PI = Math.PI;
 
 // ---- 設定（保存しない）----
-const S = { stage: '1', card: 'cut', num: '3', sheet: '5', few: '2', things: 'a', pos: 'swap', miss: 'stay', op: 'drag', voice: 'name', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
+const S = { stage: '1', same: 'mix', card: 'cut', num: '3', sheet: '5', few: '2', things: 'a', pos: 'swap', miss: 'stay', op: 'drag', voice: 'name', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
 const SKIN = { a: '#f1cfae', b: '#d9a77c', c: '#9c6b4a' };
 const LOOK = { soft: { edge: 0.14, lw: 1 }, mid: { edge: 0.26, lw: 1.5 }, strong: { edge: 0.5, lw: 2.6 } };
 const SLEEVE = '#d9c39a';                 // 大人の服（サーキット あそびの大人と同じ色）
@@ -565,7 +589,7 @@ function layout(){
   // 支援者のボタンと重ならないように、まわりをあける
   const top = V.top + px(W <= 520 ? 68 : p ? 60 : 12), bot = V.bot - px(W > 520 && p ? 74 : 12);
   const x0 = V.left + px(p ? 10 : 50), x1 = V.right - px(p ? 10 : 50), pw = x1 - x0, gap = px(12), all = bot - top - gap;
-  if (S.stage === '4'){                              // 本物と絵：絵カードを、できるだけ大きく出すだけ
+  if (M() === '4'){                              // 本物と絵：絵カードを、できるだけ大きく出すだけ
     const ch = bot - top, fit = c => Math.min(pw / c / 2.6, ch / Math.ceil(n / c) / 2.6, 210);
     const c = fit(n) >= fit(1) ? n : 1, rows = Math.ceil(n / c), r = fit(c), sx = Math.min(pw / c, r * 3.4), sy = Math.min(ch / rows, r * 3.2);
     L.P = []; for (let i = 0; i < n; i++) L.P.push({ x: cx + (i % c - (c - 1) / 2) * sx, y: top + ch / 2 + (Math.floor(i / c) - (rows - 1) / 2) * sy });
@@ -589,7 +613,7 @@ const SPOT = {
   2: { samp: [0, -1.2], on: [0.24, -0.88], off: [0, 1.24] }
 };
 const ONCARD = [0.36, -0.44];                         // 四角いカードは、下の絵がかくれやすいので、大きめにずらす
-const spot = (pl, k) => { if (S.stage === '4') return L.P[pl]; const s = k === 'on' && S.stage !== '1' && S.card === 'card' ? ONCARD : SPOT[S.stage === '1' ? 1 : 2][k]; return { x: L.P[pl].x + s[0] * L.r, y: L.P[pl].y + s[1] * L.r }; };
+const spot = (pl, k) => { if (M() === '4') return L.P[pl]; const s = k === 'on' && M() !== '1' && S.card === 'card' ? ONCARD : SPOT[M() === '1' ? 1 : 2][k]; return { x: L.P[pl].x + s[0] * L.r, y: L.P[pl].y + s[1] * L.r }; };
 
 // ---- 物 ----
 const NAME = { car: 'くるま', cup: 'コップ', apple: 'りんご', banana: 'バナナ', umbrella: 'かさ', hat: 'ぼうし', chair: 'いす', shoe: 'くつ', bowl: 'おわん', spoon: 'スプーン' };
@@ -600,8 +624,11 @@ const VIEW = ['shoe', 'chair', 'car', 'cup'];                     // 同じ物�
 const THINGS = { a: ['cup', 'car', 'banana'], b: ['apple', 'banana', 'cup'] };   // 本物と絵で使う物
 // 1回に出す数。シートは、小さい画面では4つ
 const small = () => Math.min(W, H) < 500;
-const count = () => S.stage <= '2' ? Number(S.num) : S.stage === '3' ? (small() ? 4 : Number(S.sheet)) : Number(S.few);
-const LAST = '6';                                     // いまある、さいごの だんかい
+// 見せ方：1 もの、2 え、3 シート（ここまで、だんかい1）、4 本物と絵、5 形、6 向き（だんかい2〜4）
+let turn = 0;                                         // だんかい1の「じゅんばんに」で、いま何番目か
+const M = () => S.stage !== '1' ? String(+S.stage + 2) : S.same === 'mix' ? '123'[turn] : S.same;
+const count = () => M() <= '2' ? Number(S.num) : M() === '3' ? (small() ? 4 : Number(S.sheet)) : Number(S.few);
+const LAST = '4';                                     // いまある、さいごの だんかい
 const same = kind => NAME[kind] + 'と ' + NAME[kind] + '、おなじだね';
 
 // ph: show（出てくる）／play（子どもの番）／demo（見本）／found・done（できた）／end
@@ -616,15 +643,15 @@ function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floo
 const sameSet = (a, b) => a.length === b.length && b.every(k => a.includes(k));
 function makeRound(){
   const n = count();
-  let base = S.stage === '3' ? SHEET.slice(0, n) : S.stage === '4' ? THINGS[S.things].slice(0, n) : KINDS.slice(0, n);
-  const pool = S.stage === '5' ? DIFF : VIEW;
-  if (S.stage >= '5') base = S.pos === 'fix' && order.length === n && order.every(k => pool.includes(k)) ? order.slice() : shuffle(pool.slice()).slice(0, n);
+  let base = M() === '3' ? SHEET.slice(0, n) : M() === '4' ? THINGS[S.things].slice(0, n) : KINDS.slice(0, n);
+  const pool = M() === '5' ? DIFF : VIEW;
+  if (M() >= '5') base = S.pos === 'fix' && order.length === n && order.every(k => pool.includes(k)) ? order.slice() : shuffle(pool.slice()).slice(0, n);
   if (S.pos === 'swap'){ const was = order.join(); do order = shuffle(base.slice()); while (order.join() === was); }
   else if (!sameSet(order, base)) order = base.slice();
   // 5：見本と手元で、形や向きの違う絵を使う（どちらが見本になるかは、毎回かわる）
-  const looks = {}; order.forEach(k => { looks[k] = S.stage === '5' ? shuffle([k + 'A', k + 'B']) : S.stage === '6' ? shuffle([k + 'V', k + 'W']) : [k, k]; });
+  const looks = {}; order.forEach(k => { looks[k] = M() === '5' ? shuffle([k + 'A', k + 'B']) : M() === '6' ? shuffle([k + 'V', k + 'W']) : [k, k]; });
   samples = order.map((kind, pl) => ({ kind, art: looks[kind][0], pl, hop: 0 }));
-  if (S.stage === '4'){ items = []; given = 0; return; }
+  if (M() === '4'){ items = []; given = 0; return; }
   // 渡す順番。前の回の最後と同じ物からは、はじめない
   let bag; do bag = shuffle(base.slice()); while (bag[0] === lastKind);
   items = bag.map((kind, id) => ({ kind, art: looks[kind][1], id, x: 0, y: 0, r: 0, a: 0, home: null, pl: -1, up: 0, hop: 0, lock: false, tok: 0 }));
@@ -636,18 +663,31 @@ function clearScene(){
   tasks = []; tws = []; drag = null; sel = null; hand.a = 0;
   Object.assign(G, { ph: 'show', busy: true, demo: false }); $('nextBtn').classList.remove('show');
   $('stageBtn').style.display = S.stage === LAST ? 'none' : '';     // さいごの だんかいでは出さない
-  $('demoBtn').style.display = S.stage === '4' ? 'none' : '';
+  $('demoBtn').style.display = M() === '4' ? 'none' : '';
 }
 let ready1 = 0;
 function setup(){ clearScene(); makeRound(); layout(); plA = 0; ready1 = 1; }
-let guided = false;                                   // だんかい4の案内を読んだか（だんかいを出るまで）
+let guided = false;                                   // だんかい2の案内を読んだか（だんかいを出るまで）
 function newRound(){
+  if (S.stage !== '1' || S.same !== 'mix') turn = 0;
   stopSpeech(); setup();
-  if (S.stage !== '4'){ guided = false; $('guide4').classList.remove('show'); begin(); return; }
+  if (M() !== '4'){ guided = false; $('guide4').classList.remove('show'); begin(); return; }
   if (guided){ $('guide4').classList.remove('show'); begin(); return; }
   showGuide();
 }
+// 印刷する絵は、ボタンを押す前に作っておく（押してから作ると、間に合わず白紙になることがある）
+function makeCards(){
+  const box = $('cards'); if (box.children.length) return;
+  const N = 1000, was = ctx;
+  KINDS.forEach(k => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), d = document.createElement('div'), im = new Image(); c.width = c.height = N;
+    ctx = g; g.setTransform(N / 62, 0, 0, N / 62, N / 2, N / 2); ART[k](edgeW() / 0.9); im.alt = ''; im.src = c.toDataURL('image/png'); d.appendChild(im); box.appendChild(d);
+  });
+  ctx = was;
+}
+function printCards(){ makeCards(); window.print(); }
 function showGuide(){
+  makeCards();
   const ks = order.slice(), k = ks[0];
   $('g4Names').textContent = ks.map(n => NAME[n]).join('・'); $('g4Say').textContent = '「' + NAME[k] + 'と ' + NAME[k] + '、おなじだね」';
   const paint = (id, f) => { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); ctx = g; f(c.width / 2, c.height / 2); ctx = mainCtx; };
@@ -660,7 +700,7 @@ function showGuide(){
 // 見本が並んで、物を1つ渡して、子どもの番へ
 function begin(then){
   tween(0.6, e => { plA = e; }, () => later(0.25, () => {
-    if (S.stage === '4'){ G.ph = 'real'; G.busy = false; $('nextBtn').classList.add('show'); return; }   // 画面は反応しない
+    if (M() === '4'){ G.ph = 'real'; G.busy = false; $('nextBtn').classList.add('show'); return; }   // 画面は反応しない
     giveNext(then);
   }));
 }
@@ -717,7 +757,7 @@ function got(){
 function endRound(){
   if (!['found', 'done', 'real'].includes(G.ph)) return;
   G.ph = 'end'; $('nextBtn').classList.remove('show'); const it = cur();
-  tween(0.5, e => { plA = 1 - e; if (it) it.a = 1 - e; }, () => later(0.2, newRound));
+  tween(0.5, e => { plA = 1 - e; if (it) it.a = 1 - e; }, () => later(0.2, () => { if (S.stage === '1' && S.same === 'mix') turn = (turn + 1) % 3; newRound(); }));
 }
 
 // ---- 見本：大人の手が、1つだけ合わせて見せる。そのあとは子どもの番 ----
@@ -728,7 +768,7 @@ function moveHand(q, sec, done, it){
   tween(sec, e => { hand.x = lerp(x0, q.x, e); hand.y = lerp(y0, y1, e); if (it){ it.x = hand.x; it.y = hand.y - gripY(0); } }, done);
 }
 function demo(){
-  if (!started || S.stage === '4' || !['play', 'show', 'demo'].includes(G.ph)) return;
+  if (!started || M() === '4' || !['play', 'show', 'demo'].includes(G.ph)) return;
   stopSpeech(); setup(); G.ph = 'demo'; G.demo = true;
   begin(() => {
     const it = cur(), pl = order.indexOf(it.kind); hand.side = L.P[pl].x < V.w / 2 - 5 ? 1 : -1;
@@ -736,7 +776,7 @@ function demo(){
     later(0.4, () => moveHand(it, 0.9, () => later(0.25, () => {
       it.up = 1;
       // 見本のすぐ手前で止まって、見比べてから合わせる
-      const q = spot(pl, 'off'); if (S.stage === '1') q.y += L.r * 0.4;
+      const q = spot(pl, 'off'); if (M() === '1') q.y += L.r * 0.4;
       moveHand(q, 1.2, () => later(1, () => moveHand(spot(pl, 'on'), 0.5, () => {
         it.pl = pl; it.up = 0; const x0 = hand.x, y0 = hand.y;
         later(0.2, () => tween(0.8, e => { hand.x = x0 + 40 * hand.side * e; hand.y = lerp(y0, restY(), e); }, () => { hand.a = 0; G.demo = false; G.ph = 'play'; }));
@@ -985,10 +1025,10 @@ function sheet(){                                    // たくさんの絵がの
   s.forEach(q => { rrect(q.x - L.r * 1.2, q.y - L.r * 1.2, L.r * 2.4, L.r * 2.4, L.r * 0.14); ctx.strokeStyle = 'rgba(150,120,80,.28)'; ctx.lineWidth = 2; ctx.stroke(); });
 }
 function drawScene(){
-  table(); if (S.stage !== '4') mat();
-  const real = S.stage === '1', mine = real ? 'real' : S.card, hopY = o => o.hop * L.r * 0.2;
-  ctx.globalAlpha = plA; if (real) L.P.forEach(stand); if (S.stage === '3') sheet(); ctx.globalAlpha = 1;
-  const show = real ? 'real' : S.stage === '3' ? 'flat' : 'card';
+  table(); if (M() !== '4') mat();
+  const real = M() === '1', mine = real ? 'real' : S.card, hopY = o => o.hop * L.r * 0.2;
+  ctx.globalAlpha = plA; if (real) L.P.forEach(stand); if (M() === '3') sheet(); ctx.globalAlpha = 1;
+  const show = real ? 'real' : M() === '3' ? 'flat' : 'card';
   samples.forEach(s => { const q = spot(s.pl, 'samp'); drawIt(s.art, show, q.x, q.y - hopY(s), L.r, plA, 0); });
   items.forEach(it => drawIt(it.art, mine, it.x, it.y - hopY(it), it.r, it.a, it.up));
   drawHand();
@@ -1102,6 +1142,7 @@ demoBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' 
 $('freezeBtn').addEventListener('click', () => { ensureAC(); setFrozen(!frozen); });
 $('duskBtn').addEventListener('click', () => { ensureAC(); duskT = duskT ? 0 : 1; $('duskBtn').setAttribute('aria-pressed', String(!!duskT)); });
 $('g4Start').addEventListener('click', () => { ensureAC(); unlockSpeech(); guided = true; $('guide4').classList.remove('show'); begin(); });
+$('g4Print').addEventListener('click', printCards);
 $('g4Menu').addEventListener('click', () => { $('guide4').classList.remove('show'); openPanel(); });
 $('introBtn').addEventListener('click', () => { ensureAC(); unlockSpeech(); intro.classList.add('hide'); if (!started){ started = true; newRound(); } });
 
@@ -1109,13 +1150,13 @@ $('introBtn').addEventListener('click', () => { ensureAC(); unlockSpeech(); intr
 const gear = $('gear');
 let holdTimer = null, pendingNew = false, roundBefore = '';
 // 遊びの形が変わる設定だけ、とじたときに新しい回から
-const roundKey = () => [S.stage, S.card, S.num, S.sheet, S.few, S.things, S.pos].join();
-function openPanel(){ dropDrag(); stopSpeech(); undoStack.length = 0; setMore(false); markOpts(); pendingNew = false; roundBefore = roundKey(); $('panel').classList.add('open'); $('closeBtn').focus({ preventScroll: true }); $('panel').querySelector('.sheet').scrollTop = 0; }
+const roundKey = () => [S.stage, S.same, S.card, S.num, S.sheet, S.few, S.things, S.pos].join();
+function openPanel(){ makeCards(); dropDrag(); stopSpeech(); undoStack.length = 0; setMore(false); markOpts(); pendingNew = false; roundBefore = roundKey(); $('panel').classList.add('open'); $('closeBtn').focus({ preventScroll: true }); $('panel').querySelector('.sheet').scrollTop = 0; }
 function closePanel(){
   $('panel').classList.remove('open'); gear.focus();
   if (started && (pendingNew || roundKey() !== roundBefore)) newRound();
   pendingNew = false;
-  if (started && S.stage === '4' && !guided) showGuide();    // 案内を読まずに閉じたら、もう一度出す
+  if (started && M() === '4' && !guided) showGuide();    // 案内を読まずに閉じたら、もう一度出す
 }
 gear.addEventListener('pointerdown', e => {
   e.preventDefault(); gear.classList.add('hold');
@@ -1124,7 +1165,7 @@ gear.addEventListener('pointerdown', e => {
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => gear.addEventListener(ev, () => { clearTimeout(holdTimer); gear.classList.remove('hold'); }));
 gear.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPanel(); } });
 
-function curOpts(){ return { stage: S.stage, card: S.card, num: S.num, sheet: S.sheet, few: S.few, things: S.things, pos: S.pos, miss: S.miss, op: S.op, voice: S.voice, mspd: S.mspd, next: S.next, touch: S.touch, look: S.look, cel: S.cel, vol: S.sound ? String(S.vol) : '0', skin: S.skin }; }
+function curOpts(){ return { stage: S.stage, same: S.same, card: S.card, num: S.num, sheet: S.sheet, few: S.few, things: S.things, pos: S.pos, miss: S.miss, op: S.op, voice: S.voice, mspd: S.mspd, next: S.next, touch: S.touch, look: S.look, cel: S.cel, vol: S.sound ? String(S.vol) : '0', skin: S.skin }; }
 const MORE_DEF = { op: 'drag', touch: 'first', look: 'mid', cel: 'soft', vol: '30', skin: 'a' };
 const MORE_LBL = { op: { tap: '動かし方：さわって えらぶ' }, touch: { all: '触れ方：どの指でも' }, look: { soft: '見た目：やさしい', strong: '見た目：はっきり' }, cel: { none: 'お祝い：なし', mid: 'お祝い：ふつう', big: 'お祝い：派手' }, vol: { '0': '音：なし', '15': '音：小', '45': '音：大' }, skin: { b: '肌の色2', c: '肌の色3' } };
 function markOpts(){
@@ -1134,8 +1175,9 @@ function markOpts(){
   const ch = Object.keys(MORE_DEF).filter(k => cur[k] !== MORE_DEF[k]).map(k => (MORE_LBL[k] && MORE_LBL[k][cur[k]]) || '').filter(Boolean);
   $('moreMark').textContent = ch.length ? '変えている：' + ch.join('・') : '';
   const vis = (id, on) => { $(id).style.display = on ? '' : 'none'; };
-  vis('cardRow', ['2', '3', '5', '6'].includes(S.stage)); vis('numRow', S.stage <= '2'); vis('sheetRow', S.stage === '3'); vis('fewRow', S.stage >= '4');
-  vis('thingsRow', S.stage === '4'); vis('missRow', S.stage !== '4'); vis('demoMenuBtn', S.stage !== '4'); vis('smallNote', small());
+  const s1 = S.stage === '1', s2 = S.stage === '2';
+  vis('sameRow', s1); vis('cardRow', !s2 && !(s1 && S.same === '1')); vis('numRow', s1 && S.same !== '3'); vis('sheetRow', s1 && (S.same === 'mix' || S.same === '3')); vis('fewRow', !s1);
+  vis('thingsRow', s2); vis('missRow', !s2); vis('demoMenuBtn', !s2); vis('smallNote', small());
   $('undoBtn').disabled = !undoStack.length;
 }
 function applySet(k, v){
@@ -1163,17 +1205,18 @@ $('panel').addEventListener('click', e => {
   else if (b.id === 'voiceTestBtn'){ ensureAC(); say(phrase(), true); }
   else if (b.id === 'moreBtn') setMore(!$('more').classList.contains('open'));
   else if (b.id === 'closeBtn'){ unlockSpeech(); closePanel(); }
+  else if (b.id === 'printBtn') printCards();
   else if (b.id === 'introAgainBtn'){ closePanel(); intro.classList.remove('hide'); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('panel').classList.contains('open')) closePanel(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden){ stopSpeech(); if (AC) AC.suspend(); } else if (AC && intro.classList.contains('hide')) AC.resume(); });
 // 画面の向き・大きさが変わったら、同じ場面の、新しい回からはじめ直す
 let rzT = null;
-window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { resize(); if (started && !(S.stage === '4' && G.ph === 'real')) newRound(); }, 200); });   // 本物を置いている間は、絵を入れかえない
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { resize(); if (started && !(M() === '4' && G.ph === 'real')) newRound(); }, 200); });   // 本物を置いている間は、絵を入れかえない
 
 // 自動確認用（画面には出ない）
 window.__aw = {
-  st: () => ({ ph: G.ph, busy: G.busy, demo: G.demo, found: G.found, miss: G.miss, given, frozen, drag: !!drag, sel: sel ? sel.id : -1, order: order.slice(), r: L.r * V.s, hand: hand.a,
+  st: () => ({ m: M(), ph: G.ph, busy: G.busy, demo: G.demo, found: G.found, miss: G.miss, given, frozen, drag: !!drag, sel: sel ? sel.id : -1, order: order.slice(), r: L.r * V.s, hand: hand.a,
     cells: L.P.map(toS), tray: { ...toS(L.tr), w: L.tr.w * V.s, h: L.tr.h * V.s }, samples: samples.map(q => ({ kind: q.kind, pl: q.pl, ...toS(spot(q.pl, 'samp')) })),
     items: items.map(it => ({ id: it.id, kind: it.kind, pl: it.pl, ok: ok(it), a: it.a, lock: it.lock, r: it.r * V.s, ...toS(it) })), next: $('nextBtn').classList.contains('show') }),
   set: (k, v) => { applySet(k, v); markOpts(); }, round: () => newRound(), demo: () => demo(), speed: k => { timeScale = k; }
