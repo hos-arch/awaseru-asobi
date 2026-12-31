@@ -911,7 +911,7 @@ function draw3d(kind, az, k){
   const lit = (c, n) => shade(c, clamp((n[0] * -0.35 + n[1] * 0.65 + n[2] * 0.67 - 0.55) * 0.34, -0.22, 0.2));
   const parts = MODEL[kind](S.hue === 'one' ? TONE : HUE[kind]).map(p => {
     const depth = p.at[0] * sa + p.at[1] * ca; let layer = p.layer;
-    if (p.wheel) layer = depth > 0 ? 2 : 0;
+    if (p.wheel) layer = p.at[1] * ca > 0.6 ? 2 : 0;          // こちら側の側面にあるタイヤだけ、車体の手前に
     if (p.handle) layer = depth > 3 ? 3 : 0;
     return { ...p, layer: layer || 0, depth };
   }).sort((p, q) => p.layer - q.layer || p.depth - q.depth);
