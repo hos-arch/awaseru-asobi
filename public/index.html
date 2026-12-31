@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
       <li>「シート」は、1まいの紙にのった絵に、同じ絵を重ねます。小さい画面では、絵は4つになります。1つの見せ方だけを続けたいときは、支援者メニューの「合わせる物」で選べます。</li>
       <li>「2 ほんもの と え」は、画面が大きな絵カードになります。支援者メニューの「くわしく」から、<b>A4の紙に絵カードを印刷</b>して使うこともできます。<b>絵と同じような本物を用意して、1つずつ渡し</b>、絵の上に置いてもらいます。画面は反応しません。合っているかは、大人が見て「コップと コップ、おなじだね」と言ってください。画面のはしの「&gt;&gt;」を少し長押しすると、絵の場所が変わります。iPad などを平らに置き、<b>軽くて割れない、底がざらざらしていない物</b>を使ってください。</li>
       <li>「3 かたちが ちがう」は、形が違っても、同じ名前の物を合わせます（コップ、いす、くつ、おわん、スプーン）。色はそろえてあるので、形をよく見る必要があります。</li>
-      <li>「4 むきが ちがう」は、見る角度が違う絵を合わせます（くつ、いす、くるま、コップ）。本物でも、同じ物を横や上から見せて「同じだね」と話してみてください。</li>
+      <li>「4 むきが ちがう」は、立体の絵を使います（くつ、いす、くるま、コップ）。物は見本と同じ向きで出てから、くるっと回ります。<b>「回しても、同じ車だね」</b>と声をかけてください。合うと、見本と同じ向きに戻ります。手元の物をさわると、もう一度回ります。本物でも、同じ物を横や上から見せて「同じだね」と話してみてください。</li>
       <li>むずかしいときは、画面のはしの手のしるしを少し長押しすると、大人の手が1つだけ合わせて見せます。子どもの手に、あなたの手をそえて一緒に動かしてもかまいません。</li>
       <li>指で運ぶのがむずかしい子は、設定の「くわしく」で「さわって えらぶ」に変えられます。物にさわってから、見本にさわると合わさります。</li>
     </ol>
@@ -229,6 +229,22 @@ button:focus-visible{outline:3px solid #e0b24a;outline-offset:2px}
           <button class="opt" data-set="same" data-v="3">シートだけ</button>
         </div>
         <p class="note">「じゅんばんに」は、1回ごとに「もの → え → シート」と変わります。することは、どれも同じです。</p>
+      </div>
+      <div class="row" id="gapRow">
+        <h3>向きの違い</h3>
+        <div class="opts two">
+          <button class="opt" data-set="gap" data-v="near">すこし</button>
+          <button class="opt" data-set="gap" data-v="far">大きく</button>
+        </div>
+        <p class="note">物は、見本と同じ向きで出てから、くるっと回ります。合うと、また同じ向きに戻ります。手元の物をさわると、もう一度回ります。</p>
+      </div>
+      <div class="row" id="hueRow">
+        <h3>物の色</h3>
+        <div class="opts two">
+          <button class="opt" data-set="hue" data-v="own">物ごとの色</button>
+          <button class="opt" data-set="hue" data-v="one">ぜんぶ同じ色</button>
+        </div>
+        <p class="note">色だけで選んでいるようなら「ぜんぶ同じ色」に。</p>
       </div>
       <div class="row" id="cardRow">
         <h3>手元のカード</h3>
@@ -404,7 +420,7 @@ const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const TAU = Math.PI * 2, PI = Math.PI;
 
 // ---- 設定（保存しない）----
-const S = { stage: '1', same: 'mix', card: 'cut', num: '3', sheet: '5', few: '2', things: 'a', pos: 'swap', miss: 'stay', op: 'drag', voice: 'name', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
+const S = { stage: '1', same: 'mix', gap: 'near', hue: 'own', card: 'cut', num: '3', sheet: '5', few: '2', things: 'a', pos: 'swap', miss: 'stay', op: 'drag', voice: 'name', mspd: 'slow', next: 'auto', touch: 'first', look: 'mid', cel: 'soft', vol: 30, sound: true, skin: 'a' };
 const SKIN = { a: '#f1cfae', b: '#d9a77c', c: '#9c6b4a' };
 const LOOK = { soft: { edge: 0.14, lw: 1 }, mid: { edge: 0.26, lw: 1.5 }, strong: { edge: 0.5, lw: 2.6 } };
 const SLEEVE = '#d9c39a';                 // 大人の服（サーキット あそびの大人と同じ色）
@@ -649,12 +665,12 @@ function makeRound(){
   if (S.pos === 'swap'){ const was = order.join(); do order = shuffle(base.slice()); while (order.join() === was); }
   else if (!sameSet(order, base)) order = base.slice();
   // 5：見本と手元で、形や向きの違う絵を使う（どちらが見本になるかは、毎回かわる）
-  const looks = {}; order.forEach(k => { looks[k] = M() === '5' ? shuffle([k + 'A', k + 'B']) : M() === '6' ? shuffle([k + 'V', k + 'W']) : [k, k]; });
+  const looks = {}; order.forEach(k => { looks[k] = M() === '5' ? shuffle([k + 'A', k + 'B']) : M() === '6' ? shuffle([k + '@35', k + (S.gap === 'near' ? '@-25' : '@165')]) : [k, k]; });
   samples = order.map((kind, pl) => ({ kind, art: looks[kind][0], pl, hop: 0 }));
   if (M() === '4'){ items = []; given = 0; return; }
   // 渡す順番。前の回の最後と同じ物からは、はじめない
   let bag; do bag = shuffle(base.slice()); while (bag[0] === lastKind);
-  items = bag.map((kind, id) => ({ kind, art: looks[kind][1], id, x: 0, y: 0, r: 0, a: 0, home: null, pl: -1, up: 0, hop: 0, lock: false, tok: 0 }));
+  items = bag.map((kind, id) => ({ kind, art: looks[kind][1], to: looks[kind][1], from: looks[kind][0], id, x: 0, y: 0, r: 0, a: 0, home: null, pl: -1, up: 0, hop: 0, lock: false, tok: 0 }));
   lastKind = bag[bag.length - 1]; given = 0;
 }
 const ok = it => it.pl >= 0 && order[it.pl] === it.kind;
@@ -707,9 +723,11 @@ function begin(then){
 function giveNext(then){
   const it = items[given++], h = home(), y0 = V.bot + L.r * 1.5; G.busy = true;
   Object.assign(it, { home: h, r: L.r, x: h.x, y: y0, a: 1 }); softTap();
+  const d3 = M() === '6', deg = s => +s.split('@')[1], ready = () => { if (then) then(); else { G.ph = 'play'; G.busy = false; } };
+  if (d3) it.art = it.from;
   tween(0.55, e => { it.y = lerp(y0, h.y, e); });
   later(0.3, () => say(NAME[it.kind]));
-  later(0.6, () => { if (then) then(); else { G.ph = 'play'; G.busy = false; } });
+  if (d3) later(1.1, () => turnTo(it, deg(it.from), deg(it.to), 1.6, ready)); else later(0.6, ready);
 }
 
 // ---- 動かす ----
@@ -740,6 +758,7 @@ function put(it, pl){
 // （置いたまま残すと、最後の1つは、空いている所をさがすだけで合ってしまうため）
 function matched(it){
   G.busy = true;
+  if (M() === '6') later(0.45, () => turnTo(it, +it.art.split('@')[1], +it.from.split('@')[1], 1.2));
   later(0.22, () => { ping(PENTA[Math.min(6, given + 1)], 0.045, 0.5, 2.9); say(same(it.kind)); }, true);
   if (given >= items.length) return later(1.6, got);
   later(S.voice === 'off' ? 2.2 : 2.6, () => {
@@ -802,13 +821,14 @@ function down(q, id){
     const it = pickAt(q); if (it){ sel = it; lift(it); } return;
   }
   const it = pickAt(q); if (!it) return;
-  lift(it); drag = { id, it, ox: it.x - q.x, oy: it.y - q.y, q };
+  lift(it); drag = { id, it, ox: it.x - q.x, oy: it.y - q.y, q, from: q };
 }
 function move(q){ drag.q = q; }
 function upd(dt){ if (!drag) return; const d = drag, it = d.it, k = 1 - Math.exp(-dt * 30); it.x = lerp(it.x, clamp(d.q.x + d.ox, V.left, V.right), k); it.y = lerp(it.y, clamp(d.q.y + d.oy, V.top, V.bot), k); }
 function up(d){
   const it = d.it; let pl = cellAt({ x: d.q.x + d.ox, y: d.q.y + d.oy }, 1.05); if (pl < 0) pl = cellAt(d.q, 1.05);
   if (pl >= 0) put(it, pl); else { it.pl = -1; goBack(it); }          // 何もない所ではなしたら、手前へ静かに戻る
+  if (M() === '6' && pl < 0 && it.home && dist(d.q, d.from) < L.r * 0.25){ const a = +it.to.split('@')[1], z = +it.from.split('@')[1]; turnTo(it, a, z, 0.9, () => later(0.5, () => { if (it.pl < 0 && given && items[given - 1] === it) turnTo(it, z, a, 0.9); })); }
 }
 
 // =====================================================================
@@ -828,6 +848,91 @@ function stand(p){                                    // もの の台（低い�
   const w = L.r * 1.26, h = L.r * 1.9, c = '#d8b27c';
   rrect(p.x - w, p.y - h + L.r * 0.13, w * 2, h * 2, L.r * 0.2); ctx.fillStyle = shade(c, -0.22); ctx.fill(); strokeEdge();
   rrect(p.x - w, p.y - h, w * 2, h * 2, L.r * 0.2); ctx.fillStyle = '#f3dfba'; ctx.fill(); strokeEdge(0.8);
+}
+// ---- 立体の絵（むきが ちがう）：同じ形を、回して見せる ----
+const box = (x0, x1, y0, y1, z0, z1, c, o) => ext([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z0, z1, c, o);
+// 横から見た形 prof=[x,y]（y は上むき）を、おくゆき z0〜z1 に のばした立体
+function ext(prof, z0, z1, c, o){
+  let A = 0; prof.forEach((p, i) => { const q = prof[(i + 1) % prof.length]; A += p[0] * q[1] - q[0] * p[1]; });
+  const f = prof.map((p, i) => { const q = prof[(i + 1) % prof.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, s = A > 0 ? 1 : -1;
+    return { p: [[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]], n: [s * dy / l, -s * dx / l, 0], c }; });
+  f.push({ p: prof.map(p => [p[0], p[1], z1]), n: [0, 0, 1], c }, { p: prof.map(p => [p[0], p[1], z0]), n: [0, 0, -1], c });
+  return { f, at: [prof.reduce((s, p) => s + p[0], 0) / prof.length, (z0 + z1) / 2], ...o };
+}
+const ring = (cx, cy, r, z, n = 18) => Array.from({ length: n }, (_, i) => [cx + Math.cos(i / n * TAU) * r, cy + Math.sin(i / n * TAU) * r, z]);
+const MODEL = {
+  car(c){
+    const wheelAt = (x, z) => { const s = z > 0 ? 1 : -1, w = ext(ring(x, -9, 8, 0, 14), z - 2.5, z + 2.5, '#4a4038', { wheel: true }); w.f.filter(q => q.n[2] === s).forEach(q => { q.d = [{ p: ring(x, -9, 3.4, z + 2.6 * s, 10), c: '#d9cfc2' }]; }); return w; };
+    const body = ext([[-25, -9], [25, -9], [26, -1], [23, 3], [-22, 3], [-26, -1]], -12, 12, c);
+    const cab = ext([[-15, 3], [14, 3], [7, 16], [-9, 16]], -11, 11, c, { layer: 1.5 });
+    const glass = '#d8eef8';
+    cab.f.forEach(q => {
+      if (q.n[2]){ const z = 11.2 * q.n[2]; q.d = [{ p: [[-11, 4.5, z], [-1.5, 4.5, z], [-1.5, 13.5, z], [-7.5, 13.5, z]], c: glass }, { p: [[1.5, 4.5, z], [10.5, 4.5, z], [6, 13.5, z], [1.5, 13.5, z]], c: glass }]; }
+      else if (Math.abs(q.n[0]) > 0.5){ const front = q.n[0] > 0, x = y => front ? 14 - (y - 3) * 7 / 13 + 0.2 : -15 + (y - 3) * 6 / 13 - 0.2;
+        q.d = [{ p: [[x(5), 5, -8], [x(5), 5, 8], [x(14), 14, 8], [x(14), 14, -8]], c: glass }]; }
+    });
+    body.f.forEach(q => { if (q.n[0] > 0.7) q.d = [-8, 8].map(z => ({ p: [[26, -3.5, z - 2.6], [26, -3.5, z + 2.6], [24.6, 1, z + 2.6], [24.6, 1, z - 2.6]], c: '#ffe9a0' })); });
+    body.layer = 1;
+    return [body, cab, wheelAt(-15, 12), wheelAt(15, 12), wheelAt(-15, -12), wheelAt(15, -12)];
+  },
+  cup(c){
+    const circ = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r]);
+    const wall = (r1, r0, y1, y0, col, inward) => { const t = circ(r1, y1), u = circ(r0, y0); return t.map((p, i) => { const j = (i + 1) % t.length, a = (i + 0.5) / t.length * TAU, s = inward ? -1 : 1;
+      return { p: [u[i], u[j], t[j], t[i]], n: [s * Math.cos(a), 0, s * Math.sin(a)], c: col, seam: true }; }); };
+    const inside = { f: [{ p: circ(14, -14), n: [0, 1, 0], c: shade(c, -0.32) }, ...wall(14, 14, 16, -14, shade(c, -0.2), true)], at: [0, 0], layer: 1 };
+    const outside = { f: [...wall(16, 14, 16, -18, c)], at: [0, 0], layer: 2, rim: [circ(16, 16), circ(14, 16)] };
+    const arc = a => [15 + Math.cos(a) * 11, Math.sin(a) * 11], handle = [];
+    for (let i = 0; i < 8; i++){ const a0 = -1.6 + i * 0.4, a1 = a0 + 0.42, p = (a, d) => [15 + Math.cos(a) * d, Math.sin(a) * d];
+      handle.push(ext([p(a0, 7.5), p(a0, 12.5), p(a1, 12.5), p(a1, 7.5)], -2.6, 2.6, shade(c, -0.08), { handle: true, seam: true })); }
+    return [inside, outside, ...handle];
+  },
+  chair(c){
+    const legs = [[-14, -14], [11, -14], [-14, 11], [11, 11]].map(([x, z]) => box(x, x + 3.6, -24, -2, z, z + 3.6, shade(c, -0.12), { layer: 0 }));
+    const seat = box(-16, 16, -2, 3, -16, 16, c, { layer: 1 });
+    const posts = [[-16, -12], [-16, 8.4]].map(([x, z]) => box(x, x + 3.6, 3, 14, z, z + 3.6, shade(c, -0.08), { layer: 2 }));
+    const back = box(-16.4, -12, 12, 25, -14, 14, c, { layer: 3 });
+    return [...legs, seat, ...posts, back];
+  },
+  shoe(c){
+    const sole = ext([[-25, -12], [24, -12], [28, -8], [27, -6], [-25, -6]], -11, 11, '#fffdf8', { layer: 0 });
+    const toe = ext([[-4, -6], [26, -6], [24, 1], [14, 4], [-4, 8]], -10, 10, c, { layer: 1 });
+    const heel = ext([[-24, -6], [-4, -6], [-4, 8], [-9, 12], [-23, 12]], -10, 10, c, { layer: 1.5 });
+    toe.f.forEach(q => { if (q.n[1] > 0.9 && q.p[0][0] < 15) q.d = [0, 1, 2].map(i => { const x = -1 + i * 5, y = u => 8 - (u + 4) * 4 / 18 + 0.3; return { p: [[x, y(x), -5], [x + 2, y(x + 2), -5], [x + 2, y(x + 2), 5], [x, y(x), 5]], c: '#fffdf8' }; }); });
+    heel.f.forEach(q => { if (q.n[1] > 0.9 && q.p[0][1] === 12) q.d = [{ p: Array.from({ length: 14 }, (_, i) => [-16 + Math.cos(i / 14 * TAU) * 6, 12.2, Math.sin(i / 14 * TAU) * 7]), c: shade(c, -0.45) }]; });
+    return [sole, toe, heel];
+  },
+};
+const HUE = { car: '#5f9fd0', cup: '#7dba8a', chair: '#c08a58', shoe: '#e8954e' };
+// kind を、az 度だけ回して、少し上から見た絵にする
+function draw3d(kind, az, k){
+  const a = az * PI / 180, el = 0.5, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(el), se = Math.sin(el);
+  const rot = ([x, y, z]) => { const X = x * ca - z * sa, Z = x * sa + z * ca; return [X, y * ce - Z * se, y * se + Z * ce]; };
+  const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], -p[1]) : ctx.moveTo(p[0], -p[1])); ctx.closePath(); };
+  const lit = (c, n) => shade(c, clamp((n[0] * -0.35 + n[1] * 0.65 + n[2] * 0.67 - 0.55) * 0.34, -0.22, 0.2));
+  const parts = MODEL[kind](S.hue === 'one' ? TONE : HUE[kind]).map(p => {
+    const depth = p.at[0] * sa + p.at[1] * ca; let layer = p.layer;
+    if (p.wheel) layer = depth > 0 ? 2 : 0;
+    if (p.handle) layer = depth > 3 ? 3 : 0;
+    return { ...p, layer: layer || 0, depth };
+  }).sort((p, q) => p.layer - q.layer || p.depth - q.depth);
+  ctx.save(); const sc = kind === 'chair' ? 0.9 : 1; ctx.scale(sc, sc); ctx.lineJoin = 'round';
+  parts.forEach(part => {
+    part.f.map(f => { const pts = f.p.map(rot); return { f, pts, n: rot(f.n), d: pts.reduce((s, p) => s + p[2], 0) / pts.length }; })
+      .filter(o => o.n[2] > 0.001).sort((x, y) => x.d - y.d).forEach(({ f, pts, n }) => {
+        const col = f.c.startsWith('#') ? lit(f.c, n) : f.c;
+        poly(pts); ctx.fillStyle = col; ctx.fill();
+        const seam = f.seam || part.seam; ctx.strokeStyle = seam ? col : edgeCol(); ctx.lineWidth = seam ? 0.7 : edgeW() * 0.7 / k; ctx.stroke();
+        (f.d || []).forEach(d => { poly(d.p.map(rot)); ctx.fillStyle = d.c; ctx.fill(); });
+      });
+    if (part.rim){ const [o, i] = part.rim.map(r => r.map(rot)); poly(o); i.slice().reverse().forEach((p, n) => n ? ctx.lineTo(p[0], -p[1]) : ctx.moveTo(p[0], -p[1])); ctx.closePath();
+      ctx.fillStyle = shade(S.hue === 'one' ? TONE : HUE.cup, 0.12); ctx.fill('evenodd'); ctx.strokeStyle = edgeCol(); ctx.lineWidth = edgeW() * 0.7 / k; poly(o); ctx.stroke(); poly(i); ctx.stroke(); }
+  });
+  ctx.restore();
+}
+// 立体の物を、a0 の向きから a1 の向きへ回す
+function turnTo(it, a0, a1, sec, done){
+  const tok = it.spin = (it.spin || 0) + 1;
+  tween(sec, e => { if (it.spin === tok) it.art = it.kind + '@' + Math.round(lerp(a0, a1, e) / 5) * 5; }, () => { if (it.spin === tok && done) done(); });
 }
 const inkK = k => { ctx.strokeStyle = edgeCol(); ctx.lineWidth = edgeW() / k; ctx.lineJoin = 'round'; ctx.stroke(); };
 const path = (...p) => { ctx.beginPath(); p.forEach(q => q.length === 2 ? (q === p[0] ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1])) : ctx.quadraticCurveTo(q[0], q[1], q[2], q[3])); };
@@ -920,48 +1025,6 @@ const ART = {
     ctx.beginPath(); ctx.ellipse(-13, 0, 14, 11, 0, 0, TAU); fill(TONE);
     ctx.beginPath(); ctx.ellipse(-14, 0, 9.5, 7, 0, 0, TAU); fill(shade(TONE, -0.18));
   },
-  // ---- 角度の違う絵 ----
-  shoeV(k){ ART.shoeA(k); },                           // 上から
-  shoeW(k){ ART.shoeB(k); },                           // 横から
-  chairV(k){ ART.chairA(k); },                         // 正面から
-  chairW(k){                                           // 同じ いすを、ななめから
-    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
-    const bar = (x, y, h) => { rrect(x, y, 4.4, h, 1.6); fill(shade(TONE, -0.12)); };
-    bar(-9, -1, 19); bar(19, -1, 17);                  // おくの脚
-    path([-20, -22], [-2, -26], [1, -3], [-17, 5]); ctx.closePath(); fill(TONE);      // 背
-    path([-17, 3], [2, -5], [24, 1], [5, 10]); ctx.closePath(); fill(shade(TONE, 0.12));   // すわる所
-    path([-17, 3], [5, 10], [5, 14], [-17, 7]); ctx.closePath(); fill(shade(TONE, -0.18));
-    path([5, 10], [24, 1], [24, 5], [5, 14]); ctx.closePath(); fill(shade(TONE, -0.1));
-    bar(-17, 7, 17); bar(3, 13, 12); bar(19.6, 4, 17);
-  },
-  carV(k){                                             // 横から
-    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
-    path([-27, 10], [-28, -3, -17, -4], [-11, -18, 2, -18], [13, -18, 18, -4], [28, -2, 27, 10]); ctx.closePath(); fill(TONE);
-    path([-12, -5], [-8, -13, -1, -13], [-1, -5]); ctx.closePath(); fill('#d8eef8');
-    path([3, -5], [3, -13], [10, -13, 13, -5]); ctx.closePath(); fill('#d8eef8');
-    [-15, 15].forEach(x => { dotC(x, 11, 8, '#4a4038'); dotC(x, 11, 3.2, '#d9cfc2'); });
-  },
-  carW(k){                                             // 同じ くるまを、正面から
-    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
-    rrect(-18, 9, 9, 12, 3); fill('#4a4038'); rrect(9, 9, 9, 12, 3); fill('#4a4038');
-    path([-15, -3], [-12, -20, 0, -20], [12, -20, 15, -3]); ctx.closePath(); fill(TONE);
-    path([-10, -5], [-9, -15, 0, -15], [9, -15, 10, -5]); ctx.closePath(); fill('#d8eef8');
-    rrect(-20, -4, 40, 18, 6); fill(TONE);
-    dotC(-12, 4, 4, '#ffe9a0'); dotC(12, 4, 4, '#ffe9a0'); rrect(-6, 7, 12, 4, 1.5); fill('#fffdf8');
-  },
-  cupV(k){                                             // 横から
-    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
-    ctx.beginPath(); ctx.arc(13, 0, 10, -1.5, 1.5); ctx.lineCap = 'round'; ctx.strokeStyle = shade(TONE, -0.2); ctx.lineWidth = 5.5; ctx.stroke();
-    path([-17, -19], [-15, 20, -10, 21], [10, 21], [15, 20, 17, -19]); ctx.closePath(); fill(TONE);
-    ctx.beginPath(); ctx.ellipse(0, -19, 17, 2.5, 0, 0, TAU); fill(shade(TONE, -0.18));
-  },
-  cupW(k){                                             // 同じ コップを、ななめ上から
-    const fill = f => { ctx.fillStyle = f; ctx.fill(); inkK(k); };
-    ctx.beginPath(); ctx.arc(18, 3, 9, -1.4, 1.8); ctx.lineCap = 'round'; ctx.strokeStyle = shade(TONE, -0.2); ctx.lineWidth = 5.5; ctx.stroke();
-    path([-19, -6], [-17, 20, 0, 21], [17, 20, 19, -6]); ctx.closePath(); fill(TONE);
-    ctx.beginPath(); ctx.ellipse(0, -6, 19, 14, 0, 0, TAU); fill(TONE);
-    ctx.beginPath(); ctx.ellipse(0, -6, 15, 10.5, 0, 0, TAU); fill(shade(TONE, -0.25));
-  },
   banana(k){
     ctx.beginPath(); ctx.moveTo(-20, -14); ctx.bezierCurveTo(-24, 8, -6, 23, 18, 15); ctx.quadraticCurveTo(25, 11, 23, 5); ctx.bezierCurveTo(6, 8, -8, 0, -12, -16); ctx.closePath(); ctx.fillStyle = '#f4cf52'; ctx.fill(); inkK(k);
     ctx.beginPath(); ctx.moveTo(-16, -9); ctx.bezierCurveTo(-13, 6, 2, 15, 19, 10); ctx.strokeStyle = 'rgba(160,110,30,.4)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -972,10 +1035,10 @@ const ART = {
 // 絵は一度だけ描いて使い回す。real＝もの（丸みのある明暗）、flat＝え（平ら）、cut＝切り抜いた絵（白いふち）
 const N = 420, SPR = new Map();
 function sprite(kind, mode){
-  const key = [kind, mode, S.look, Math.round(L.r * V.s), U].join(); if (SPR.has(key)) return SPR.get(key);
-  if (SPR.size > 40) SPR.clear();
+  const key = [kind, mode, S.hue, S.look, Math.round(L.r * V.s), U].join(); if (SPR.has(key)) return SPR.get(key);
+  if (SPR.size > 150) SPR.clear();
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }, c = mk(), was = ctx, sc = N / 70;
-  ctx = c.getContext('2d'); ctx.setTransform(sc, 0, 0, sc, N / 2, N / 2); ART[kind](L.r / 27);
+  ctx = c.getContext('2d'); ctx.setTransform(sc, 0, 0, sc, N / 2, N / 2); if (kind.includes('@')){ const [n, az] = kind.split('@'); draw3d(n, +az, L.r / 27); } else ART[kind](L.r / 27);
   if (mode === 'real'){
     ctx.globalCompositeOperation = 'source-atop';
     const g = ctx.createRadialGradient(-9, -11, 2, -2, -2, 32); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.32, 'rgba(255,255,255,.08)'); g.addColorStop(0.62, 'rgba(60,30,20,.04)'); g.addColorStop(1, 'rgba(60,30,20,.42)');
@@ -1150,7 +1213,7 @@ $('introBtn').addEventListener('click', () => { ensureAC(); unlockSpeech(); intr
 const gear = $('gear');
 let holdTimer = null, pendingNew = false, roundBefore = '';
 // 遊びの形が変わる設定だけ、とじたときに新しい回から
-const roundKey = () => [S.stage, S.same, S.card, S.num, S.sheet, S.few, S.things, S.pos].join();
+const roundKey = () => [S.stage, S.same, S.gap, S.hue, S.card, S.num, S.sheet, S.few, S.things, S.pos].join();
 function openPanel(){ makeCards(); dropDrag(); stopSpeech(); undoStack.length = 0; setMore(false); markOpts(); pendingNew = false; roundBefore = roundKey(); $('panel').classList.add('open'); $('closeBtn').focus({ preventScroll: true }); $('panel').querySelector('.sheet').scrollTop = 0; }
 function closePanel(){
   $('panel').classList.remove('open'); gear.focus();
@@ -1165,7 +1228,7 @@ gear.addEventListener('pointerdown', e => {
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => gear.addEventListener(ev, () => { clearTimeout(holdTimer); gear.classList.remove('hold'); }));
 gear.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPanel(); } });
 
-function curOpts(){ return { stage: S.stage, same: S.same, card: S.card, num: S.num, sheet: S.sheet, few: S.few, things: S.things, pos: S.pos, miss: S.miss, op: S.op, voice: S.voice, mspd: S.mspd, next: S.next, touch: S.touch, look: S.look, cel: S.cel, vol: S.sound ? String(S.vol) : '0', skin: S.skin }; }
+function curOpts(){ return { stage: S.stage, same: S.same, gap: S.gap, hue: S.hue, card: S.card, num: S.num, sheet: S.sheet, few: S.few, things: S.things, pos: S.pos, miss: S.miss, op: S.op, voice: S.voice, mspd: S.mspd, next: S.next, touch: S.touch, look: S.look, cel: S.cel, vol: S.sound ? String(S.vol) : '0', skin: S.skin }; }
 const MORE_DEF = { op: 'drag', touch: 'first', look: 'mid', cel: 'soft', vol: '30', skin: 'a' };
 const MORE_LBL = { op: { tap: '動かし方：さわって えらぶ' }, touch: { all: '触れ方：どの指でも' }, look: { soft: '見た目：やさしい', strong: '見た目：はっきり' }, cel: { none: 'お祝い：なし', mid: 'お祝い：ふつう', big: 'お祝い：派手' }, vol: { '0': '音：なし', '15': '音：小', '45': '音：大' }, skin: { b: '肌の色2', c: '肌の色3' } };
 function markOpts(){
@@ -1177,7 +1240,7 @@ function markOpts(){
   const vis = (id, on) => { $(id).style.display = on ? '' : 'none'; };
   const s1 = S.stage === '1', s2 = S.stage === '2';
   vis('sameRow', s1); vis('cardRow', !s2 && !(s1 && S.same === '1')); vis('numRow', s1 && S.same !== '3'); vis('sheetRow', s1 && (S.same === 'mix' || S.same === '3')); vis('fewRow', !s1);
-  vis('thingsRow', s2); vis('missRow', !s2); vis('demoMenuBtn', !s2); vis('smallNote', small());
+  vis('thingsRow', s2); vis('gapRow', S.stage === '4'); vis('hueRow', S.stage === '4'); vis('missRow', !s2); vis('demoMenuBtn', !s2); vis('smallNote', small());
   $('undoBtn').disabled = !undoStack.length;
 }
 function applySet(k, v){
