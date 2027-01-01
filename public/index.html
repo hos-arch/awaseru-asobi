@@ -726,7 +726,7 @@ function giveNext(then){
   const d3 = M() === '6', deg = s => +s.split('@')[1], ready = () => { if (then) then(); else { G.ph = 'play'; G.busy = false; } };
   if (d3) it.art = it.from;
   tween(0.55, e => { it.y = lerp(y0, h.y, e); });
-  later(0.3, () => say(NAME[it.kind]));
+  later(0.3, () => sayName(NAME[it.kind]));
   if (d3) later(1.1, () => turnTo(it, deg(it.from), deg(it.to), 1.6, ready)); else later(0.6, ready);
 }
 
@@ -745,7 +745,7 @@ const softLift = () => ping(440, 0.018, 0.14, 1.5);
 function lift(it){
   it.tok++; softLift(); const r0 = it.r, u0 = it.up, tok = it.tok;
   tween(0.12, e => { if (it.tok === tok){ it.r = lerp(r0, L.r * 1.06, e); it.up = lerp(u0, 1, e); } });
-  if (it.pl >= 0) say(NAME[it.kind]);
+  if (it.pl >= 0 && !ok(it)) sayName(NAME[it.kind]);     // 合ったときは、あとで「〜と〜、おなじだね」をまとめて言う
 }
 // 見本の所に置く
 function put(it, pl){
@@ -759,7 +759,7 @@ function put(it, pl){
 function matched(it){
   G.busy = true;
   if (M() === '6') later(0.45, () => turnTo(it, +it.art.split('@')[1], +it.from.split('@')[1], 1.2));
-  later(0.22, () => { ping(PENTA[Math.min(6, given + 1)], 0.045, 0.5, 2.9); say(same(it.kind)); }, true);
+  later(0.22, () => { ping(PENTA[Math.min(6, given + 1)], 0.045, 0.5, 2.9); sayMatch(NAME[it.kind]); }, true);
   if (given >= items.length) return later(1.6, got);
   later(S.voice === 'off' ? 2.2 : 2.6, () => {
     const y0 = it.y, x0 = it.x, h = home(); tween(0.8, e => { it.x = lerp(x0, h.x, e); it.y = lerp(y0, V.bot + L.r * 1.5, e); it.a = clamp(2.4 - 2.4 * e, 0, 1); }, () => { it.a = 0; later(0.15, () => giveNext()); });
@@ -1100,9 +1100,31 @@ function drawScene(){
 // ---- 声（端末の読み上げ。はじめは なし。子どもの声は録音しない）----
 const SYN = ('speechSynthesis' in window) ? window.speechSynthesis : null;
 let VOICE = null;
-function pickVoice(){ if (!SYN) return; try { VOICE = SYN.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (_){ VOICE = null; } }
+// 日本語の声のうち、自然に聞こえやすいものを選ぶ（機械的な声を後にする）
+const NATURAL = /(kyoko|o-ren|haruka|nanami|ayumi|mizuki|natural|premium|enhanced|neural|online|google)/i;
+const ROBOT = /(espeak|compact|novelty|bells|boing|zarvox|trinoids|whisper)/i;
+function pickVoice(){ if (!SYN) return; try {
+  const ja = SYN.getVoices().filter(v => /^ja/i.test(v.lang));
+  VOICE = ja.sort((a, b) => ((NATURAL.test(b.name) ? 2 : 0) - (ROBOT.test(b.name) ? 2 : 0)) - ((NATURAL.test(a.name) ? 2 : 0) - (ROBOT.test(a.name) ? 2 : 0)))[0] || null;
+} catch (_){ VOICE = null; } }
 if (SYN){ pickVoice(); try { SYN.addEventListener('voiceschanged', () => { pickVoice(); markOpts(); }); } catch (_){ SYN.onvoiceschanged = () => { pickVoice(); markOpts(); }; } }
 function unlockSpeech(){ if (!SYN || S.voice === 'off') return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SYN.speak(u); } catch (_){} }   // iPad は、さわった直後でないと声を出せない
+// 文を区切って、間をあけ、語尾をやわらかく読む（「名前」「と」「おなじだね」）
+function sayParts(parts, test){
+  if (!SYN || (!test && (S.voice === 'off' || frozen)) || !S.sound) return;
+  try {
+    SYN.cancel(); const vol = (S.vol <= 15 ? 0.5 : S.vol <= 30 ? 0.8 : 1) * (1 - 0.4 * dusk);
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p.t); u.lang = 'ja-JP'; if (VOICE) u.voice = VOICE;
+      u.rate = p.rate ?? 0.86; u.pitch = p.pitch ?? 1.08; u.volume = vol;
+      SYN.speak(u);
+      if (p.pause && i < parts.length - 1) SYN.speak(Object.assign(new SpeechSynthesisUtterance(' '), { lang: 'ja-JP', volume: 0, rate: 1 }));
+    });
+  } catch (_){}
+}
+// 名前を言うときの読み方：名前はゆっくり、「おなじだね」は少し下げて、やさしく
+function sayName(name){ sayParts([{ t: name, rate: 0.8, pitch: 1.12 }], false); }
+function sayMatch(name){ sayParts([{ t: name, rate: 0.82, pitch: 1.1, pause: true }, { t: 'と ' + name, rate: 0.84, pitch: 1.1, pause: true }, { t: 'おなじだね', rate: 0.8, pitch: 1.02 }], false); }
 function say(text, test){
   if (!SYN || (!test && (S.voice === 'off' || frozen)) || !S.sound) return;
   try {
